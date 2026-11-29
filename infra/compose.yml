@@ -1,0 +1,85 @@
+# Cronella — produção (VPS) e também execução local completa.
+# Uso: cd infra && cp .env.example .env && (editar .env) && docker compose up -d --build
+# Só o Nginx (web) publica portas. API e Postgres ficam na rede interna.
+
+name: cronella
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-cronella}
+      POSTGRES_USER: ${POSTGRES_USER:-cronella}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+    command: >
+      postgres -c shared_buffers=64MB -c max_connections=30 -c work_mem=2MB
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    mem_limit: 256m
+    networks: [internal]
+
+  api:
+    build:
+      context: ..
+      dockerfile: infra/docker/api.Dockerfile
+    image: cronella-api:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-cronella}
+      DB_USER: ${POSTGRES_USER:-cronella}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      CRONELLA_COOKIE_SECURE: ${CRONELLA_COOKIE_SECURE:-true}
+      CRONELLA_OPENAPI_ENABLED: ${CRONELLA_OPENAPI_ENABLED:-false}
+      CRONELLA_CORS_ORIGINS: ${CRONELLA_CORS_ORIGINS:-https://localhost}
+      CRONELLA_SESSION_RETENTION_DAYS: ${CRONELLA_SESSION_RETENTION_DAYS:-30}
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-default}
+    volumes:
+      - uploads:/data/uploads
+    mem_limit: ${API_MEM_LIMIT:-640m}
+    networks: [internal]
+
+  web:
+    build:
+      context: ..
+      dockerfile: infra/docker/web.Dockerfile
+    image: cronella-web:latest
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - certbot-www:/var/www/certbot:ro
+      - letsencrypt:/etc/letsencrypt:ro
+    mem_limit: 128m
+    networks: [internal]
+
+  # Emissão/renovação do certificado (sob demanda): ver infra/scripts/issue-cert.sh
+  certbot:
+    image: certbot/certbot:latest
+    profiles: ["certbot"]
+    volumes:
+      - certbot-www:/var/www/certbot
+      - letsencrypt:/etc/letsencrypt
+
+volumes:
+  pgdata:
+  uploads:
+  certbot-www:
+  letsencrypt:
+
+networks:
+  internal:

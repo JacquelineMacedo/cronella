@@ -1,0 +1,10 @@
+**/node_modules
+**/dist
+**/target
+**/test-results
+**/e2e-output
+.git
+media
+docs
+infra/.env
+infra/backups

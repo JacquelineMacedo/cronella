@@ -1,0 +1,113 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: API (Java 21 + PostgreSQL)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: cronella_test
+          POSTGRES_USER: cronella
+          POSTGRES_PASSWORD: cronella
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U cronella" --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Build e testes (unitários + integração com Postgres real)
+        run: mvn -B -ntp verify
+      - name: Relatório dos testes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-test-reports
+          path: apps/api/target/surefire-reports/
+
+  web:
+    name: Web (lint, tipos, testes, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  stack:
+    name: Docker Compose + smoke + E2E filmável
+    needs: [api, web]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: .env de CI (sem segredos reais)
+        working-directory: infra
+        run: |
+          cp .env.example .env
+          sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 16)/" .env
+          sed -i "s/^CRONELLA_COOKIE_SECURE=.*/CRONELLA_COOKIE_SECURE=false/" .env
+      - name: Build e subida da stack
+        working-directory: infra
+        run: |
+          docker compose up -d --build
+          for i in $(seq 1 40); do
+            docker compose ps --format '{{.Service}} {{.Health}}' | grep -Ev ' healthy$' || break
+            sleep 5
+          done
+          docker compose ps
+      - name: Smoke test
+        run: ./infra/scripts/smoke.sh http://localhost
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: E2E Playwright (grava vídeo vertical)
+        working-directory: apps/web
+        env:
+          E2E_BASE_URL: http://localhost
+          FILM: "1"
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npx playwright test
+      - name: Vídeos e screenshots do E2E
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-videos-e-screenshots
+          path: |
+            apps/web/test-results/
+            apps/web/e2e-output/
+      - name: Logs da stack em caso de falha
+        if: failure()
+        working-directory: infra
+        run: docker compose logs --tail=200
