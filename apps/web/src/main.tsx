@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Link, MemoryRouter, Navigate, Route, Routes } from 'react-router-dom'
 import '@fontsource/playfair-display/latin-500.css'
 import '@fontsource/playfair-display/latin-500-italic.css'
 import '@fontsource/montserrat/latin-400.css'
@@ -19,6 +19,9 @@ import { ShelfPage } from './pages/ShelfPage'
 import { TodayPage } from './pages/TodayPage'
 import { WashDaysPage } from './pages/WashDaysPage'
 
+// A prévia roda dentro de uma página hospedada que não aceita rotas na URL: navegação em memória.
+const Router = import.meta.env.VITE_PREVIA ? MemoryRouter : BrowserRouter
+
 function NotFound() {
   return (
     <main className="page">
@@ -30,7 +33,7 @@ function NotFound() {
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ToastProvider>
-      <BrowserRouter>
+      <Router>
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/marca" element={<BrandPage />} />
@@ -45,7 +48,7 @@ createRoot(document.getElementById('root')!).render(
           </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>
-      </BrowserRouter>
+      </Router>
     </ToastProvider>
   </StrictMode>,
 )

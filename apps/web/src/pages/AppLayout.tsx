@@ -20,7 +20,11 @@ export function AppLayout() {
       <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>
       <Header />
       <p className="demo-banner" role="note">
-        <strong>Modo demonstração:</strong> seus dados ficam só neste navegador e são apagados após 30 dias sem uso.
+        {import.meta.env.VITE_PREVIA ? (
+          <><strong>Prévia:</strong> tudo fica salvo só neste aparelho.</>
+        ) : (
+          <><strong>Modo demonstração:</strong> seus dados ficam só neste navegador e são apagados após 30 dias sem uso.</>
+        )}
       </p>
       <main id="conteudo" className="app-main">
         {error ? <ErrorState message={error} onRetry={() => setAttempt((n) => n + 1)} /> : <Outlet />}

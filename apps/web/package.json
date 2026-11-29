@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "build:previa": "tsc -b && vite build --mode previa --outDir dist-previa"
   },
   "dependencies": {
     "@fontsource/montserrat": "^5.3.0",
