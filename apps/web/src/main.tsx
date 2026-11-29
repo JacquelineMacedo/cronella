@@ -1,0 +1,49 @@
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom'
+import '@fontsource/playfair-display/latin-500.css'
+import '@fontsource/playfair-display/latin-500-italic.css'
+import '@fontsource/montserrat/latin-400.css'
+import '@fontsource/montserrat/latin-500.css'
+import '@fontsource/montserrat/latin-600.css'
+import './styles/tokens.css'
+import './styles/global.css'
+import { ToastProvider } from './components/Toast'
+import { EmptyState } from './components/ui'
+import { AppLayout } from './pages/AppLayout'
+import { CalendarPage } from './pages/CalendarPage'
+import { LandingPage } from './pages/LandingPage'
+import { ProductEditorPage } from './pages/ProductEditorPage'
+import { ShelfPage } from './pages/ShelfPage'
+import { TodayPage } from './pages/TodayPage'
+import { WashDaysPage } from './pages/WashDaysPage'
+
+function NotFound() {
+  return (
+    <main className="page">
+      <EmptyState title="Página não encontrada" action={<Link className="btn btn--primary" to="/"><span>Voltar ao início</span></Link>} />
+    </main>
+  )
+}
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <ToastProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/app" element={<AppLayout />}>
+            <Route index element={<Navigate to="/app/hoje" replace />} />
+            <Route path="hoje" element={<TodayPage />} />
+            <Route path="prateleira" element={<ShelfPage />} />
+            <Route path="prateleira/novo" element={<ProductEditorPage />} />
+            <Route path="prateleira/:id" element={<ProductEditorPage />} />
+            <Route path="dias" element={<WashDaysPage />} />
+            <Route path="cronograma" element={<CalendarPage />} />
+          </Route>
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </BrowserRouter>
+    </ToastProvider>
+  </StrictMode>,
+)
