@@ -11,6 +11,7 @@ import './styles/global.css'
 import { ToastProvider } from './components/Toast'
 import { EmptyState } from './components/ui'
 import { AppLayout } from './pages/AppLayout'
+import { BrandPage } from './pages/BrandPage'
 import { CalendarPage } from './pages/CalendarPage'
 import { LandingPage } from './pages/LandingPage'
 import { ProductEditorPage } from './pages/ProductEditorPage'
@@ -32,6 +33,7 @@ createRoot(document.getElementById('root')!).render(
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<LandingPage />} />
+          <Route path="/marca" element={<BrandPage />} />
           <Route path="/app" element={<AppLayout />}>
             <Route index element={<Navigate to="/app/hoje" replace />} />
             <Route path="hoje" element={<TodayPage />} />

@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test'
 
-// Vídeo vertical para Reels: viewport mobile 540×960 com deviceScaleFactor 2 → 1080×1920 nítido.
+// Viewport mobile 540×960 com deviceScaleFactor 2. Os takes nítidos em 1080×1920 saem do
+// screencast do DevTools (e2e/screencast.ts); o vídeo do Playwright (540×960) fica de reserva.
 // FILM=1 desacelera as ações para o vídeo ficar acompanhável.
 const film = process.env.FILM === '1'
 
@@ -19,7 +20,7 @@ export default defineConfig({
     hasTouch: true,
     locale: 'pt-BR',
     timezoneId: 'America/Sao_Paulo',
-    video: { mode: 'on', size: { width: 1080, height: 1920 } },
+    video: { mode: 'on', size: { width: 540, height: 960 } },
     screenshot: 'on',
     trace: 'retain-on-failure',
     launchOptions: {
