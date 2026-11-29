@@ -16,27 +16,40 @@ const DOMAIN = process.env.DOMAIN ?? 'cronella.com.br'
 const PHOTO = process.env.PHOTO ?? resolve(root, 'apps/web/e2e/fixtures/pote-mascara-ilustracao.png')
 const NAME = process.env.NAME ?? 'Máscara Hidratante'
 const SUFFIX = process.env.SUFFIX ?? ''
+const NOBAR = process.env.NOBAR === '1' // sem moldura nem endereço: só o app em tela cheia
 const app = `/@fs${root}/apps/web/dist-previa/index.html`
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] })
 const context = await browser.newContext({ viewport: { width: 540, height: 960 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'pt-BR' })
 const page = await context.newPage()
-await page.goto(`http://localhost:5199/browser-sim.html?app=${encodeURIComponent(app)}`)
-await page.evaluate(() => localStorage.clear())
-await page.waitForFunction(() => window.ready)
 const beat = (ms) => page.waitForTimeout(ms)
-const f = page.frameLocator('#app')
-
-const target = resolve(out, `10-cronella-no-navegador-SIMULACAO${SUFFIX}.mp4`)
-const stop = await startScreencast(page, target)
-await beat(700)
-await page.locator('#url').click()
-await page.locator('#url').pressSequentially(DOMAIN, { delay: 85 })
-await beat(350)
-await page.keyboard.press('Enter')
-await page.waitForFunction(() => window.loaded)
-await f.getByRole('heading', { level: 1 }).waitFor()
-await beat(1800)
+let f, target, stop
+if (NOBAR) {
+  await page.goto(`http://localhost:5199${app}`)
+  await page.evaluate(() => localStorage.clear())
+  await page.reload()
+  f = page
+  await f.getByRole('heading', { level: 1 }).waitFor()
+  await page.evaluate(() => document.fonts.ready)
+  target = resolve(out, `10-cronella-app-demo${SUFFIX}.mp4`)
+  stop = await startScreencast(page, target)
+  await beat(1800)
+} else {
+  await page.goto(`http://localhost:5199/browser-sim.html?app=${encodeURIComponent(app)}`)
+  await page.evaluate(() => localStorage.clear())
+  await page.waitForFunction(() => window.ready)
+  f = page.frameLocator('#app')
+  target = resolve(out, `10-cronella-no-navegador-SIMULACAO${SUFFIX}.mp4`)
+  stop = await startScreencast(page, target)
+  await beat(700)
+  await page.locator('#url').click()
+  await page.locator('#url').pressSequentially(DOMAIN, { delay: 85 })
+  await beat(350)
+  await page.keyboard.press('Enter')
+  await page.waitForFunction(() => window.loaded)
+  await f.getByRole('heading', { level: 1 }).waitFor()
+  await beat(1800)
+}
 
 await f.getByRole('link', { name: 'Criar meu cronograma' }).first().click()
 await beat(900)
