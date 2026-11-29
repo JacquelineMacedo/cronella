@@ -42,7 +42,8 @@ export async function startScreencast(page: Page, outFile: string) {
         '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', outFile])
       rmSync(framesDir, { recursive: true, force: true })
       return outFile
-    } catch {
+    } catch (error) {
+      console.warn(`screencast: ffmpeg falhou (${String(error)}); quadros mantidos em ${framesDir}`)
       return list // sem ffmpeg: os quadros e a lista ficam para montar depois
     }
   }
