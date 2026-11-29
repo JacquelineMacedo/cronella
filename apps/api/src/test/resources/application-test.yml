@@ -1,0 +1,9 @@
+spring:
+  datasource:
+    url: ${TEST_DB_URL:jdbc:postgresql://localhost:5432/cronella_test}
+    username: ${TEST_DB_USER:cronella}
+    password: ${TEST_DB_PASSWORD:cronella}
+
+cronella:
+  uploads-dir: ${java.io.tmpdir}/cronella-test-uploads
+  zone: America/Sao_Paulo

@@ -1,0 +1,25 @@
+# Segredos e dados locais
+.env
+infra/.env
+infra/backups/
+apps/api/data/
+
+# Build
+node_modules/
+dist/
+target/
+*.log
+
+# Playwright
+apps/web/test-results/
+apps/web/playwright-report/
+apps/web/e2e-output/
+
+# Editor/SO
+.DS_Store
+.idea/
+.vscode/
+*.iml
+
+media/tools/public/fonts/
+dist-previa/
