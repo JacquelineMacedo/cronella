@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>editor</title>
+<style>
+  html,body{margin:0;height:100%;background:#1e1e1e;font-family:-apple-system,"Segoe UI",Arial,sans-serif;overflow:hidden}
+  .shell{display:flex;flex-direction:column;height:100%}
+  .titlebar{height:44px;background:#323233;color:#ccc;display:flex;align-items:center;justify-content:center;font-size:14px;position:relative}
+  .dots{position:absolute;left:14px;display:flex;gap:8px}.dots i{width:12px;height:12px;border-radius:50%;display:block}
+  .tabs{height:44px;background:#252526;display:flex;align-items:flex-end}
+  .tab{height:44px;padding:0 18px;display:flex;align-items:center;gap:8px;background:#1e1e1e;color:#fff;font-size:15px;border-top:2px solid #E8B8C7}
+  .crumbs{height:30px;color:#a0a0a0;font-size:13px;display:flex;align-items:center;padding:0 16px;background:#1e1e1e}
+  #editor{flex:1}
+  .status{height:28px;background:#4B3935;color:#F8F3EE;font-size:13px;display:flex;align-items:center;justify-content:space-between;padding:0 14px}
+</style></head>
+<body><div class="shell">
+  <div class="titlebar"><span class="dots"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span id="title">cronella</span></div>
+  <div class="tabs"><div class="tab" id="tab">arquivo</div></div>
+  <div class="crumbs" id="crumbs"></div>
+  <div id="editor"></div>
+  <div class="status"><span>⎇ ep01-cronella</span><span id="lang"></span></div>
+</div>
+<script type="module" src="/src/editor.js"></script></body></html>

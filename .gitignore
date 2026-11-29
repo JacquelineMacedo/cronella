@@ -21,6 +21,4 @@ apps/web/e2e-output/
 .vscode/
 *.iml
 
-# Vídeos brutos pesados ficam fora do git (ver media/TAKES_MANIFEST.csv)
-media/takes/*.mp4
-media/takes/*.webm
+media/tools/public/fonts/

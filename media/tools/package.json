@@ -1,0 +1,19 @@
+{
+  "name": "cronella-takes",
+  "private": true,
+  "type": "module",
+  "description": "Ferramentas para gravar os takes do Reels (ver media/PLANO_DE_GRAVACAO.md)",
+  "dependencies": {
+    "@excalidraw/excalidraw": "^0.18.1",
+    "@playwright/test": "1.49",
+    "@vitejs/plugin-react": "^4.7.0",
+    "monaco-editor": "^0.52.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "vite": "^6.4.6"
+  },
+  "scripts": {
+    "postinstall": "mkdir -p public && rm -rf public/fonts && cp -r node_modules/@excalidraw/excalidraw/dist/prod/fonts public/fonts",
+    "dev": "vite --port 5199"
+  }
+}

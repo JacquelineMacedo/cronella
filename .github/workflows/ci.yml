@@ -96,9 +96,12 @@ jobs:
           E2E_BASE_URL: http://localhost
           FILM: "1"
         run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           npm ci
           npx playwright install --with-deps chromium
           npx playwright test
+          ls -la e2e-output/
+          for f in e2e-output/*.mp4; do ffprobe -v error -show_entries stream=width,height,r_frame_rate -show_entries format=duration -of csv=p=0 "$f"; done
       - name: Vídeos e screenshots do E2E
         if: always()
         uses: actions/upload-artifact@v4
