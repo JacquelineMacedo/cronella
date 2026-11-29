@@ -50,7 +50,7 @@ test('cadastro, dias de lavagem e calendário persistidos', async ({ page }) => 
 
   await page.getByLabel('Nome do produto').pressSequentially('Máscara Hidratante', { delay: film ? 60 : 0 })
   await beat(page, 400)
-  await page.getByText('Hidratação', { exact: true }).click()
+  await page.getByRole('radio', { name: /^Hidratação/ }).click()
   await beat(page, 500)
   await page.locator('input[type="file"]').setInputFiles(PHOTO)
   await expect(page.getByAltText('Prévia da foto do pote')).toBeVisible()
