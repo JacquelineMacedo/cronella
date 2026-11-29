@@ -19,7 +19,7 @@ não só código escrito.
 | 3 | Frontend + backend com CRUD persistente, upload real, dias | ✅ verificado | CI: `CronellaApiIntegrationTest` contra Postgres |
 | 4 | Planejador determinístico + testes unitários e de integração | ✅ verificado | CI: 22 testes (`RoutinePlannerTest`, `PhotoStorageTest`, integração) |
 | 5 | Docker, healthchecks, migrations, volumes, proxy, HTTPS, guia VPS | ✅ verificado em CI (HTTP) | CI: build das imagens, stack saudável, `smoke.sh` OK. HTTPS só testável com domínio real |
-| 6 | E2E Playwright do cenário filmável | ⏳ ver CI mais recente | `apps/web/e2e/fluxo-filmavel.spec.ts` |
+| 6 | E2E Playwright do cenário filmável | ✅ verificado | CI: `fluxo-filmavel.spec.ts` passou contra a stack Docker e gerou `04-produtos` e `05-calendario` em 1080×1920 |
 | 7 | lint, build, testes, smoke, health | ✅ verificado | CI jobs `web`, `api`, `stack` |
 | 8 | `docs/DEPLOY_VPS.md` | ✅ | — |
 | 9 | Deploy real na VPS | ⛔ PENDENTE | Precisa de VPS, domínio, DNS e autorização |
