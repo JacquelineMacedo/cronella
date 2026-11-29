@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>simulação de navegador</title>
+<!-- SIMULAÇÃO: moldura genérica de navegador mobile para ilustrar a Cronella publicada.
+     O app dentro do iframe é o build real de prévia (apps/web/dist-previa), sem servidor. -->
+<style>
+  html,body{margin:0;height:100%;background:#f2f2f4;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow:hidden}
+  .shell{display:flex;flex-direction:column;height:100%}
+  .status{height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:13px;font-weight:600;color:#111;background:#f2f2f4}
+  .status i{display:inline-block;width:22px;height:11px;border:1.5px solid #111;border-radius:3px;position:relative;margin-left:6px}
+  .status i::after{content:'';position:absolute;inset:1.5px 4px 1.5px 1.5px;background:#111;border-radius:1px}
+  .bar{padding:6px 12px 10px;background:#f2f2f4;position:relative}
+  .addr{height:42px;border-radius:12px;background:#e3e3e8;display:flex;align-items:center;gap:8px;padding:0 14px;color:#111;font-size:16px}
+  .addr svg{flex:none}
+  .addr input{all:unset;flex:1;font-size:16px;color:#111}
+  .addr input::placeholder{color:#8a8a8f}
+  .progress{position:absolute;left:12px;right:12px;bottom:6px;height:3px;border-radius:2px;overflow:hidden}
+  .progress b{display:block;height:100%;width:0;background:#4B3935;transition:width .9s ease}
+  .view{flex:1;position:relative;background:#fff}
+  .blank{position:absolute;inset:0;display:grid;place-items:center;color:#9a9aa0;font-size:15px}
+  iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .35s}
+  iframe.on{opacity:1}
+  .toolbar{height:46px;display:flex;align-items:center;justify-content:space-around;background:#f2f2f4;border-top:1px solid #dcdce0;color:#4B3935}
+</style></head>
+<body><div class="shell">
+  <div class="status"><span>9:41</span><span>4G <i></i></span></div>
+  <div class="bar">
+    <form class="addr" id="form">
+      <svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="#555"/><path d="M4 7V5a3 3 0 0 1 6 0v2" stroke="#555" stroke-width="1.8" fill="none"/></svg>
+      <input id="url" placeholder="Pesquisar ou digitar endereço" autocomplete="off" spellcheck="false">
+      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" stroke="#555" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+    </form>
+    <div class="progress"><b id="prog"></b></div>
+  </div>
+  <div class="view"><div class="blank" id="blank">Nova aba</div><iframe id="app" title="site"></iframe></div>
+  <div class="toolbar" aria-hidden="true">
+    <svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+    <svg width="22" height="22" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke="#bbb" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+    <svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 4v11M7 9l5-5 5 5M5 14v5h14v-5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+    <svg width="22" height="22" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="3" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+  </div>
+</div>
+<script>
+{
+  const params = new URLSearchParams(location.search)
+  const src = params.get('app')
+  const form = document.getElementById('form'), url = document.getElementById('url')
+  const frame = document.getElementById('app'), prog = document.getElementById('prog')
+  form.addEventListener('submit', (e) => {
+    e.preventDefault()
+    url.blur()
+    prog.style.width = '70%'
+    frame.onload = () => { prog.style.width = '100%'; frame.classList.add('on'); document.getElementById('blank').hidden = true; setTimeout(() => { prog.style.opacity = 0 }, 400); window.loaded = true }
+    frame.src = src
+  })
+  window.ready = true
+}
+</script></body></html>
