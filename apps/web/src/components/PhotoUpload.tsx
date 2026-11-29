@@ -1,7 +1,9 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { shrinkImage } from '../lib/image'
 
 const ACCEPTED = ['image/jpeg', 'image/png', 'image/webp']
-const MAX_BYTES = 5 * 1024 * 1024
+const MAX_RAW_BYTES = 25 * 1024 * 1024 // foto original do celular
+const MAX_BYTES = 5 * 1024 * 1024      // limite da API, depois de reduzir
 
 type PhotoUploadProps = {
   currentUrl?: string
@@ -31,19 +33,25 @@ export function PhotoUpload({ currentUrl, file, removed, onChange, error }: Phot
   const shown = preview ?? (removed ? null : currentUrl ?? null)
   const message = localError ?? error
 
-  function pick(selected: File | undefined) {
+  async function pick(selected: File | undefined) {
     if (!selected) return
     // Validação rápida no navegador; a API confere de novo pelos bytes do arquivo.
     if (!ACCEPTED.includes(selected.type)) {
       setLocalError('Use uma foto em JPG, PNG ou WEBP.')
       return
     }
-    if (selected.size > MAX_BYTES) {
+    if (selected.size > MAX_RAW_BYTES) {
+      setLocalError('Essa foto é grande demais. Tente outra.')
+      return
+    }
+    // Fotos de celular costumam passar de 5 MB: reduz para 1600 px antes de enviar.
+    const reduced = await shrinkImage(selected)
+    if (reduced.size > MAX_BYTES) {
       setLocalError('A foto deve ter no máximo 5 MB.')
       return
     }
     setLocalError(null)
-    onChange(selected, false)
+    onChange(reduced, false)
   }
 
   return (
@@ -75,8 +83,9 @@ export function PhotoUpload({ currentUrl, file, removed, onChange, error }: Phot
             aria-describedby={`${inputId}-hint`}
             aria-labelledby={`${inputId}-label`}
             onChange={(e) => {
-              pick(e.target.files?.[0])
+              const file = e.target.files?.[0]
               e.target.value = ''
+              void pick(file)
             }}
           />
           {shown && (
