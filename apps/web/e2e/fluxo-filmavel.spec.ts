@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test'
 import { mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { startScreencast } from './screencast'
 
 // Cenário filmável do EP 01, contra a stack real (Nginx + API Java + PostgreSQL):
 // produto "Máscara Hidratante" com foto de demonstração (ilustração original), dias seg/qua/sáb,
@@ -32,6 +33,9 @@ function mondayOfThisWeek(): string {
 }
 
 test('cadastro, dias de lavagem e calendário persistidos', async ({ page }) => {
+  // Take 04: produtos (landing → cadastro com foto → prateleira)
+  let stop = await startScreencast(page, path.join(OUT, '04-produtos-1080x1920.mp4'))
+
   // 1. Landing
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Seu cabelo')
@@ -60,6 +64,10 @@ test('cadastro, dias de lavagem e calendário persistidos', async ({ page }) => 
   await expect(page.getByAltText('Foto do pote: Máscara Hidratante')).toBeVisible()
   await beat(page, 900)
   await shot(page, '03-prateleira')
+  await stop()
+
+  // Take 05: dias de lavagem → calendário → "hoje é dia de hidratação"
+  stop = await startScreencast(page, path.join(OUT, '05-calendario-1080x1920.mp4'))
 
   // 3. Dias de lavagem: seg, qua, sáb
   await page.getByRole('link', { name: 'Escolher dias de lavagem' }).click()
@@ -105,4 +113,5 @@ test('cadastro, dias de lavagem e calendário persistidos', async ({ page }) => 
   await expect(page.getByText('Aplicar no comprimento e deixar agir por 10 minutos.')).toBeVisible()
   await beat(page, 1500)
   await shot(page, '07-hoje-e-dia-de-hidratacao')
+  await stop()
 })

@@ -2,7 +2,6 @@ package dev.jacquetech.cronella.api;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
-import static org.hamcrest.Matchers.nullValue;
 import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -124,7 +123,7 @@ class CronellaApiIntegrationTest {
         mvc.perform(get("/api/v1/routine/today").param("date", "2026-12-01").cookie(session))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.washDay", is(false)))
-                .andExpect(jsonPath("$.session", nullValue()));
+                .andExpect(jsonPath("$.session").doesNotExist());
     }
 
     @Test

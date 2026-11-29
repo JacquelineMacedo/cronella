@@ -412,3 +412,22 @@ a { color: inherit; }
 .footer__tag { font-family: var(--font-ui); font-size: var(--fs-small); margin-left: var(--s-1); opacity: 0.85; }
 .footer__privacy { font-size: var(--fs-small); max-width: 70ch; opacity: 0.9; }
 .footer__credit { font-size: var(--fs-label); opacity: 0.75; }
+
+/* ---------- Guia de marca (/marca) ---------- */
+.brand-page { max-width: 760px; margin: 0 auto; padding: var(--s-6) var(--s-3) var(--s-8); display: grid; gap: var(--s-6); }
+.brand-page__hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--s-1); padding: var(--s-6) var(--s-3); border-radius: var(--r-card-lg); background: radial-gradient(circle at 50% 20%, #fdf1f5, var(--c-rose-tea)); }
+.brand-page__word { font-family: var(--font-display); font-size: clamp(3.5rem, 16vw, 5.5rem); line-height: 1; letter-spacing: -0.02em; }
+.brand-page__tag { font-size: var(--fs-label); letter-spacing: 0.3em; text-transform: uppercase; color: var(--c-text-muted); font-weight: 600; }
+.brand-page__section { display: grid; gap: var(--s-2); }
+.swatches { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: var(--s-2); }
+.swatch { display: grid; gap: 4px; }
+.swatch__chip { height: 88px; border-radius: var(--r-card); border: 1px solid var(--c-border); }
+.swatch__chip--sm { height: 48px; }
+.swatch__name { font-weight: 600; font-size: var(--fs-small); }
+.swatch__hex { font-size: var(--fs-label); color: var(--c-text-muted); }
+.type-samples { display: grid; gap: var(--s-2); }
+.type-sample { font-size: 3rem; line-height: 1.1; display: flex; align-items: baseline; gap: var(--s-2); flex-wrap: wrap; }
+.type-sample span { font-family: var(--font-ui); font-size: var(--fs-small); color: var(--c-text-muted); }
+.type-sample--display { font-family: var(--font-display); }
+.type-sample--ui { font-family: var(--font-ui); font-weight: 500; }
+.brand-page__components { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-3); padding: var(--s-3); border-radius: var(--r-card); background: var(--c-surface); border: 1px solid var(--c-border); }
