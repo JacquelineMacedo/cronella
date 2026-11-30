@@ -1,123 +1,158 @@
 # cronella.
 
-**Seu cabelo, seu ritual.** Cronograma capilar web: cadastre suas máscaras com foto, escolha a
-etapa (hidratação, nutrição ou reconstrução), marque os dias de lavagem e veja no calendário qual
-produto usar em cada dia.
+🇧🇷 [Leia em português](README.pt-BR.md)
 
-Episódio 1 da série **Projetos Fofos, Código de Verdade**, de [@jacque_tech](https://instagram.com/jacque_tech).
+**Your hair, your ritual.** Cronella is a web app for planning a *cronograma capilar*, the
+hair-care routine popular in Brazil that rotates three treatments: **hydration**, **nutrition**
+and **reconstruction**. You add your hair masks with a photo, tag each one with its treatment,
+pick your wash days, and the calendar shows which product to use on each day.
 
-![Landing da Cronella](docs/screenshots/landing-desktop.png)
+Cronella is episode 1 of **Projetos Fofos, Código de Verdade** ("Cute Projects, Real Code"), a
+series by [@jacquetech](https://instagram.com/jacquetech) about building small, friendly apps
+with production-grade engineering.
 
-## O que tem aqui
+![Cronella landing page](docs/screenshots/landing-desktop.png)
 
-| Pasta | Conteúdo |
+<p align="center">
+  <img src="docs/screenshots/landing-mobile.png" width="260" alt="Cronella on mobile">
+  <img src="docs/screenshots/marca-mobile.png" width="260" alt="Living brand guide on mobile">
+</p>
+
+## Features
+
+- 🧴 **Product shelf:** add, edit and delete hair masks with photo upload (JPG, PNG or WEBP, up to 5 MB).
+- 📅 **Wash-day picker:** choose which days of the week you wash your hair.
+- 🗓️ **4-week routine:** a deterministic, explainable plan in weekly and monthly views.
+- ✨ **"Today is…" view:** see today's treatment, the product to use and your next ritual.
+- ✍️ **Manual overrides:** change any day and mark sessions as done.
+- 🎨 **Living brand guide** at `/marca`, built from the same design tokens and components as the app.
+- 🔒 **No account needed:** each visitor gets an anonymous session stored in an HttpOnly cookie.
+
+## Tech stack
+
+| Folder | What's inside |
 |---|---|
-| `apps/web` | React 18 + TypeScript + Vite + React Router. CSS com tokens da marca. Mobile-first. |
-| `apps/api` | Java 21 + Spring Boot 3.4 (Web, Validation, Data JPA), Flyway, OpenAPI. |
-| `infra` | Dockerfiles multi-stage, Compose, Nginx (proxy + HTTPS), scripts de deploy/backup/restore/smoke. |
-| `docs` | Brand book, arquitetura (Excalidraw), guia de deploy na VPS, checklist de implementação. |
-| `media` | Takes do Reels, manifesto, plano de gravação e as ferramentas usadas para gravar. |
+| `apps/web` | React 18, TypeScript, Vite and React Router. Mobile-first CSS built on brand tokens. Tested with Vitest and Playwright. |
+| `apps/api` | Java 21 and Spring Boot 3.4 (Web, Validation, Data JPA), Flyway migrations and OpenAPI. Tested with JUnit against a real PostgreSQL. |
+| `infra` | Multi-stage Dockerfiles, Docker Compose, Nginx (reverse proxy, HTTPS, security headers) and scripts to deploy, back up, restore and smoke-test. |
+| `docs` | Brand book, architecture diagrams (Excalidraw), VPS deployment guide and implementation checklist. |
 
-## Arquitetura
+## Architecture
 
 ```
-Navegador (mobile/desktop)
+Browser (mobile/desktop)
    │ HTTPS
    ▼
-Nginx ── serve o React (estático) e encaminha /api/
+Nginx ── serves the React build and proxies /api/
    │
    ▼
-API Spring Boot (Java 21) ── regras do cronograma, validação de upload, sessões demo
-   │ JPA/Flyway                         │
-   ▼                                    ▼
-PostgreSQL 16                   Volume privado com as fotos dos potes
+Spring Boot API (Java 21) ── routine rules, upload validation, demo sessions
+   │ JPA/Flyway                          │
+   ▼                                     ▼
+PostgreSQL 16                    Private volume with product photos
 ```
 
-Tudo roda em Docker Compose na VPS. Só o Nginx publica portas (80/443); API e banco ficam na
-rede interna. Desenho editável: [`docs/CRONELLA_ARQUITETURA_V2.excalidraw`](docs/CRONELLA_ARQUITETURA_V2.excalidraw) (abra em excalidraw.com → Abrir).
+Everything runs with Docker Compose on a single VPS. Only Nginx exposes ports (80 and 443); the
+API and the database stay on the internal network. To edit the diagram, open
+[`docs/CRONELLA_ARQUITETURA_V2.excalidraw`](docs/CRONELLA_ARQUITETURA_V2.excalidraw) at excalidraw.com.
 
-### Como o cronograma é montado
+### How the routine is built
 
-Determinístico e explicável (sem aleatoriedade, sem diagnóstico, sem IA no EP 01):
+The planner is deterministic and explainable: no randomness, no diagnosis and no AI.
 
-1. Só entram etapas que têm produto na prateleira.
-2. Hidratação e nutrição se alternam, começando pela hidratação.
-3. Reconstrução no máximo 1 vez a cada 2 semanas, e só com 2+ lavagens por semana.
-4. Produtos da mesma etapa se revezam pela ordem de cadastro.
-5. Qualquer dia pode ser ajustado manualmente.
+1. Only treatments that have at least one product on your shelf are scheduled.
+2. Hydration and nutrition alternate, starting with hydration.
+3. Reconstruction happens at most once every two weeks, and only if you wash 2+ times a week.
+4. Products for the same treatment rotate in the order you added them.
+5. You can adjust any day by hand.
 
-Código: [`RoutinePlanner.java`](apps/api/src/main/java/dev/jacquetech/cronella/routine/RoutinePlanner.java) e testes em [`RoutinePlannerTest.java`](apps/api/src/test/java/dev/jacquetech/cronella/routine/RoutinePlannerTest.java).
+See [`RoutinePlanner.java`](apps/api/src/main/java/dev/jacquetech/cronella/routine/RoutinePlanner.java)
+and its tests in [`RoutinePlannerTest.java`](apps/api/src/test/java/dev/jacquetech/cronella/routine/RoutinePlannerTest.java).
 
-## Rodar localmente
+## Getting started
 
-Requisitos: Java 21, Maven 3.9, Node 22, Docker.
+You'll need Java 21, Maven 3.9, Node 22 and Docker.
 
 ```bash
-# 1. Banco (Postgres em 127.0.0.1:5432, com cronella e cronella_test)
+# 1. Database (Postgres on 127.0.0.1:5432 with the cronella and cronella_test databases)
 docker compose -f infra/compose.dev.yml up -d
 
-# 2. API (porta 8080) — Swagger em http://localhost:8080/api/docs
+# 2. API on port 8080 (Swagger UI at http://localhost:8080/api/docs)
 cd apps/api && mvn spring-boot:run
 
-# 3. Frontend (porta 5173, repassa /api para a 8080)
+# 3. Frontend on port 5173 (proxies /api to port 8080)
 cd apps/web && npm install && npm run dev
 ```
 
-Abra http://localhost:5173. Guia de marca vivo em http://localhost:5173/marca.
+Then open http://localhost:5173. The brand guide is at http://localhost:5173/marca.
 
-### Stack completa em Docker (igual à produção, sem TLS)
+### Full stack in Docker (same as production, without TLS)
 
 ```bash
 cd infra && cp .env.example .env
-# no .env: POSTGRES_PASSWORD=<openssl rand -base64 32> e CRONELLA_COOKIE_SECURE=false
+# In .env, set POSTGRES_PASSWORD=<openssl rand -base64 32> and CRONELLA_COOKIE_SECURE=false
 docker compose up -d --build
 ../infra/scripts/smoke.sh http://localhost
 ```
 
-## Testes e verificações
+## Tests
 
 ```bash
-cd apps/api && mvn verify            # unitários + integração contra Postgres real (cronella_test)
+cd apps/api && mvn verify            # unit and integration tests against a real Postgres (cronella_test)
 cd apps/web && npm run lint && npm run typecheck && npm test && npm run build
-cd apps/web && E2E_BASE_URL=http://localhost FILM=1 npx playwright test   # fluxo filmável
+cd apps/web && E2E_BASE_URL=http://localhost npx playwright test   # end-to-end flow
 ```
 
-O CI (`.github/workflows/ci.yml`) roda tudo isso a cada push e, no fim, sobe a stack Docker,
-executa o smoke test e o E2E, e publica vídeos 1080×1920 e screenshots como artefato.
+On every push, CI (`.github/workflows/ci.yml`) runs all of the checks above. It then starts the
+Docker stack and runs the smoke test and the end-to-end suite against it.
 
 ## API (`/api/v1`)
 
-| Método | Rota | Para quê |
+| Method | Route | Purpose |
 |---|---|---|
-| GET | `/session` | Cria/retorna a sessão demo (cookie HttpOnly) |
-| GET/POST | `/products` | Lista / cadastra (multipart: campos + foto) |
-| GET/PUT/DELETE | `/products/{id}` | Detalhe / edita / exclui |
-| GET | `/products/{id}/photo` | Foto do pote (só a sessão dona) |
-| POST | `/routine/preview` | Resumo do plano sem gravar |
-| PUT / GET | `/routine` | Gera / lê o cronograma de 4 semanas |
-| GET | `/routine/today?date=` | "Hoje é dia de…" + próximo ritual |
-| PATCH | `/routine/sessions/{id}` | Ajuste manual de um dia |
-| PUT | `/routine/sessions/{id}/completion` | Marca como concluído |
+| GET | `/session` | Create or return the demo session (HttpOnly cookie) |
+| GET/POST | `/products` | List products, or create one (multipart: fields and photo) |
+| GET/PUT/DELETE | `/products/{id}` | Read, update or delete a product |
+| GET | `/products/{id}/photo` | Product photo (owner session only) |
+| POST | `/routine/preview` | Summarize a plan without saving it |
+| PUT / GET | `/routine` | Generate or read the 4-week routine |
+| GET | `/routine/today?date=` | "Today is…" plus the next ritual |
+| PATCH | `/routine/sessions/{id}` | Manually adjust one day |
+| PUT | `/routine/sessions/{id}/completion` | Mark a session as done |
 
-OpenAPI: `/api/v1/openapi` (desligado em produção por padrão).
+The OpenAPI spec is served at `/api/v1/openapi`. It's turned off in production by default.
 
-## Segurança e privacidade
+## Security and privacy
 
-- Sem login no EP 01: sessão anônima por cookie `HttpOnly`, `SameSite=Lax`, `Secure` em produção.
-  Todas as consultas filtram pela sessão; uma sessão não enxerga dados de outra.
-- Upload: até 5 MB, tipo detectado pelos bytes (JPG/PNG/WEBP), nome aleatório, caminho
-  validado contra traversal, servido só pela API com `nosniff`.
-- Nginx: CSP restritiva, HSTS, `X-Frame-Options: DENY`, limite de requisições, actuator fechado.
-- Retenção: sessões paradas por 30 dias são apagadas com produtos e fotos.
-- Fotos de cabelo e análise por IA são **fase futura** e dependem de consentimento.
+- **Sessions:** there's no login yet. Each visitor gets an anonymous session cookie set as
+  `HttpOnly` and `SameSite=Lax`, plus `Secure` in production. Every query is scoped to the
+  session, so one session can never see another's data.
+- **Uploads:** files are limited to 5 MB, and the type is detected from the file's bytes (JPG,
+  PNG or WEBP). Each file gets a random name, paths are checked against traversal, and the API
+  serves photos with `nosniff`.
+- **Nginx:** strict CSP, HSTS, `X-Frame-Options: DENY`, rate limiting, and the actuator is not exposed.
+- **Retention:** sessions idle for 30 days are deleted, along with their products and photos.
 
-## Deploy
+Found a vulnerability? Please report it privately through
+[GitHub Security Advisories](../../security/advisories/new) instead of opening a public issue.
 
-Passo a passo em [`docs/DEPLOY_VPS.md`](docs/DEPLOY_VPS.md): pré-requisitos, firewall, HTTPS com
-Let's Encrypt, backups, limites de memória e o teste pelo 4G.
+## Deployment
+
+[`docs/DEPLOY_VPS.md`](docs/DEPLOY_VPS.md) walks through the whole deployment, step by step (in
+Portuguese): prerequisites, firewall, HTTPS with Let's Encrypt, backups and memory limits.
 
 ## Roadmap
 
-- Fase 2: contas e autenticação, lembretes, histórico.
-- Fase 3: fotos do cabelo + questionário + sugestões multimodais com consentimento e revisão humana.
-- Fase 4: app iOS consumindo a mesma API.
+- **Phase 2:** accounts and authentication, reminders and history.
+- **Phase 3:** hair photos and a questionnaire for multimodal suggestions, with consent and human review.
+- **Phase 4:** an iOS app built on the same API.
+
+## Contributing
+
+Contributions are very welcome, from typo fixes to new features. Read
+[CONTRIBUTING.md](CONTRIBUTING.md) to get started, and look for issues labeled
+`good first issue`.
+
+## License
+
+[MIT](LICENSE) © Jacqueline Macêdo
